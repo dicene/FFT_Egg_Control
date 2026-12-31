@@ -31,7 +31,9 @@ namespace FFT_Egg_Control
 
         public Action PoachAction { get; set; }
         public Action CarcassCountAction { get; set; }
-        public Dictionary<MonsterID, Func<bool>> MonsterIDToConfigMap { get; set; }
+        //public Dictionary<MonsterID, Func<bool>> MonsterIDToConfigMap { get; set; }
+        public Dictionary<MonsterID, Mod.BoolSetting> MonsterConfigMap { get; set; }
+        public Dictionary<MonsterID, Tuple<string, string>> MonsterIDToPoachRewards { get; set; }
 
         public List<string> LastCarcassList { get; set; } = new();
         public List<string> LastPremiumCarcassList { get; set; } = new();
@@ -55,7 +57,7 @@ namespace FFT_Egg_Control
             {
                 //imGui.SetNextWindowSize(new Vector2(300, 600), ImGuiCond.ImGuiCond_Always);
                 var size = imGui.GetMainViewport().Size;
-                imGui.PushFontFloat(null, 28f);
+                imGui.PushFontFloat(null, 18f);
                 var maxTextSize = imGui.CalcTextSize("Overstock Dark Behemoth Carcass+ sold for 100000 gil");
                 imGui.SetNextWindowPos(new Vector2(size.X - maxTextSize.X - 10, 10), ImGuiCond.ImGuiCond_Always);
                 var result = imGui.Begin("AutoPoach", ref WindowOpen, WindowFlags);
@@ -65,8 +67,6 @@ namespace FFT_Egg_Control
 
                 //if (_chocoboImage is null)
                 //{
-                //    var image = SixLabors.ImageSharp.Image.Load<Rgba32>(@"C:\Users\Thoth\Documents\FFT Stuff\Odin Main.png");
-                //    var image2 = SixLabors.ImageSharp.Image.Load<Rgba32>(@"C:\Users\Thoth\Pictures\transparent-circle-with-line-through-it-4.jpg");
                 //    //byte[] xByte = (byte[])_imageConverter.ConvertTo(a, typeof(byte[]));
                 //    //_chocoboImage = imGuiShell.TextureManager.LoadImage(xByte, (uint)a.Width, (uint)a.Height);
                 //    byte[] pixelBytes = new byte[image.Width * image.Height * Unsafe.SizeOf<Rgba32>()];
@@ -96,7 +96,7 @@ namespace FFT_Egg_Control
 
                 if (LastCarcassList.Count > 0 || LastPremiumCarcassList.Count > 0 || LastSoldCarcassList.Count > 0)
                 {
-                    imGui.PushFontFloat(null, 38f);
+                    imGui.PushFontFloat(null, 24f);
                     imGui.TextColored(Color.LawnGreen.ToV4(), "AutoPoach");
                     imGui.PopFont();
                 }

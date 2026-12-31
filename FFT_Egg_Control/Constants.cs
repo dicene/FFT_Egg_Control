@@ -1,6 +1,6 @@
 ﻿namespace FFT_Egg_Control.Constants
 {
-    public class Constants
+    public static class Constants
     {
         public enum MonsterID
         {
@@ -61,5 +61,21 @@
             Ramza = 2,
             Generic_Monster = 3
         }
+
+        public static class UITextRow
+        {
+            public const int ReleaseFromPartyRowKey = 521;
+            public const int MonsterPoachedRowKey = 524;
+            public const int ReleaseNowRowKey = 568;
+            public const int ReleaseRowKey = 571;
+        }
+
+        public const int PoachAbilityID = 0x1D7;
+        public const int ThiefLocalJobNumber = 0x53 - 0x4A;
+
+        public const int JobLearnedAbilitiesOffset = 0x32;
+        public const int JobLearnedAbilitiesStride = 3;
+
+        public const int PoachAbilitySlot = 19;
     }
 }
