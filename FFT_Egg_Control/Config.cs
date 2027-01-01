@@ -32,7 +32,7 @@ namespace FFT_Egg_Control.Configuration
 
         [DisplayName("")]
         [Description("Toggle whether to occasionally generate and poach carcasses from the types of monsters your units could generate eggs for. Note: This does NOT kill your units, it simulates your creature laying and egg and that egg being poached immediately.")]
-        [DefaultValue(true)]
+        [DefaultValue(false)]
         [Display(Order = 4)]
         public bool AfterBattle_Poaching_Enabled { get; set; } = true;
 
