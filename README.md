@@ -2,9 +2,15 @@
 
 ## Functionality
 
-This mod does not modify egg creation odds or the process for generating a new egg, other than preventing the creation of an egg based on what monster it would generate. The result of an egg is determined prior to the egg being added to your unit list, and it's at this time that this mod blocks adding that egg to the unit list (by simulating the effects of having no remaining open unit slots).
+This mod makes managing monsters in your roster and poaching MUCH easier.
+- Disable specific monster eggs from generating, automatically generating the resulting carcass that would come from poaching the creature spawned from the egg.
+- Auto generate and poach eggs via random chance once a battle is concluded.
+- Change your Dismiss option in the roster menu to Poach instead.
+- Disable walking egg generation so that you can't generate unlimited carcasses by avoiding battles and just walking.
 
-Substantially reduces the amount of annoying unit egg management that you have to do, as well as the amount of heartbreaking monster unit dismissals.
+In addition to all of those functionality, you can set Smart Monster Settings to automatically adjust what monsters are allowed versus poached so that you allow eggs for higher tier versions of monsters that you only have lower tiers of, so you don't have to manage your monster settings manually. And if you DO want to manage it manually, that option is available.
+
+This mod SHOULD also limit the amount of heart-wrenching dismiss screens you have to endure.
 
 ## Usage
 
@@ -14,5 +20,8 @@ Drop the .7z file into Reloaded-II, then enable it.
 
 Select which monsters will be allowed to be spawned via Configure Mod.
 
-<img width="597" height="601" alt="image" src="https://github.com/user-attachments/assets/a28f2fcc-7efa-45c1-a119-a9e438678cc0" />
+<img width="839" height="625" alt="image" src="https://github.com/user-attachments/assets/e819302a-4dd1-4e43-b986-d5f87473611f" />
 
+<img width="420" height="601" alt="image" src="https://github.com/user-attachments/assets/c0d30ca9-8468-47bd-bd06-a06562936be9" />
+
+<img width="597" height="601" alt="image" src="https://github.com/user-attachments/assets/a28f2fcc-7efa-45c1-a119-a9e438678cc0" />
