@@ -11,6 +11,7 @@ using Reloaded.Memory.SigScan.ReloadedII.Interfaces;
 using Reloaded.Mod.Interfaces;
 using System.Diagnostics;
 using System.Drawing;
+using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static FFT_Egg_Control.Constants.Constants;
@@ -82,6 +83,11 @@ namespace FFT_Egg_Control
             var blockSpawn = false;
             var autoPoach = false;
 
+            if (_configuration.Smart_Monster_Settings)
+            {
+                UpdateSmartMonsterSettings();
+            }
+
             //if (spawnType == SpawnType.Generic_Monster && _configuration.Egg_Culling_Enabled && MonsterIDToConfigMap.TryGetValue(monsterID, out var check) && !check())
             if (spawnType == SpawnType.Generic_Monster && _configuration.Egg_Culling_Enabled && MonsterConfigMap.TryGetValue(monsterID, out var setting) && !setting.Get())
             {
@@ -111,7 +117,14 @@ namespace FFT_Egg_Control
                 Log($"Allowing {monsterID} egg.", Color.SkyBlue);
             }
 
-            return SpawnCreatureEgg_Hook.OriginalFunction(spawnType, eggID, monsterID);
+            var ret = SpawnCreatureEgg_Hook.OriginalFunction(spawnType, eggID, monsterID);
+
+            if (_configuration.Smart_Monster_Settings)
+            {
+                UpdateSmartMonsterSettings();
+            }
+
+            return ret;
         }
 
         private Int64 ShowVictoryScreen_Replacement()
@@ -191,75 +204,46 @@ namespace FFT_Egg_Control
             }
         }
 
-        private readonly record struct DismissedUnit(sbyte ChrIndex, ushort SaveSlot, byte SpriteSet, byte UnitIndex, byte Job, byte Index2)
-        {
-            public bool IsMonster => (MonsterID)Job is >= MonsterID.Chocobo and <= MonsterID.Tiamat;
-
-            public MonsterID MonsterType => (MonsterID)Job;
-        }
-
-        private DismissedUnit? ReadDismissedUnit()
-        {
-            if (GameData.ChrIndexAddress == 0 || GameData.ChrListRva == 0 || GameData.UnitDataAddress == 0)
-            {
-                return null;
-            }
-
-            var chrIndex = Memory.Instance.Read<sbyte>(GameData.ChrIndexAddress);
-            if (chrIndex < 0)
-            {
-                return null;
-            }
-
-            var imageBase = (nuint)Process.GetCurrentProcess().MainModule.BaseAddress;
-            var chrEntry = GameData.ChrListRva + imageBase + (nuint)(chrIndex * 8);
-            var chr = Memory.Instance.Read<nuint>(chrEntry);
-            if (chr == 0)
-            {
-                return null;
-            }
-
-            var saveSlot = Memory.Instance.Read<UInt16>(chr + 0x2C);
-            if (saveSlot > 54)
-            {
-                return null;
-            }
-
-            var unitDataBase = GameData.UnitDataAddress + (nuint)(saveSlot * 0x258);
-
-            return new DismissedUnit(
-                chrIndex,
-                saveSlot,
-                Memory.Instance.Read<byte>(unitDataBase + 0),     // spriteSet
-                Memory.Instance.Read<byte>(unitDataBase + 1),     // unitIndex
-                Memory.Instance.Read<byte>(unitDataBase + 2),     // job
-                Memory.Instance.Read<byte>(unitDataBase + 0x2C)); // index2
-        }
-
         private void UnitDismiss_Replacement()
         {
-            var dismissed = ReadDismissedUnit();
+            var dismissed = GameData.ReadDismissedUnit();
+
+            if (dismissed is null)
+            {
+                UnitDismiss_Hook.OriginalFunction();
+
+                Log($"Failed to read dismissed unit, dismissing as normal.", Color.Red);
+
+                return;
+            }
+
+            var notAMonster = dismissed is not { IsMonster: true };
+            var jobId = dismissed.GetJob();
+            var monsterId = dismissed.MonsterType;
 
             UnitDismiss_Hook.OriginalFunction();
+
+            if (_configuration.Smart_Monster_Settings)
+            {
+                UpdateSmartMonsterSettings();
+            }
 
             if (!_configuration.Dismiss_Poaching_Enabled || !AutoPoachRewardsAllowed)
             {
                 return;
             }
 
-            if (dismissed is not { IsMonster: true })
+            if (notAMonster)
             {
                 return;
             }
 
-            var monsterID = dismissed.Value.MonsterType;
-
             if (_configuration.Logging_Enabled)
             {
-                Log($"Dismiss->Poached {monsterID} (0x{(int)dismissed.Value.MonsterType:X})", Color.Orange);
+                Log($"Dismiss->Poached {monsterId} (0x{jobId:X})", Color.Orange);
             }
 
-            PoachCulledEgg(monsterID);
+            PoachCulledEgg(monsterId);
         }
 
         //private void WaitForButtonPress_Replacement(int a1)
@@ -837,6 +821,12 @@ namespace FFT_Egg_Control
         private Dictionary<int, int> GetUnitCount()
         {
             var unitCount = new Dictionary<int, int>();
+            
+            if (GameData.UnitDataAddress == 0)
+            {
+                Log($"UnitDataAddress not determined, cannot get unit counts.", Color.OrangeRed);
+                return unitCount;
+            }
 
             for (int i = 0; i <= 54; i++)
             {
@@ -864,53 +854,99 @@ namespace FFT_Egg_Control
 
         /// <summary>
         /// Automatically update smart monster settings following the rules:
+        /// 
         /// Common monsters are never allowed.
+        /// 
         /// Uncommon monsters are only allowed if you don't have the corresponding uncommon or rare monster.
+        /// 
         /// Rare monsters are only allowed if you don't have the corresponding rare monster.
+        /// 
         /// This setup allows getting progressively higher tier versions of monsters but keeps your roster clean by
         /// updating poaching rules to get rid of lower tiers and duplicates.
         /// </summary>
         private void UpdateSmartMonsterSettings()
         {
-            var monsterCounts = GetUnitCount();
-
-            var monsterIds = Enum.GetValues(typeof(MonsterID)).OfType<MonsterID>().ToList();
-
-            var firstMonster = monsterIds.Min();
-            var lastMonster = monsterIds.Max();
-            
-            void UpdateMonsterSetting(MonsterID monsterID)
+            if (MonsterConfigMap == null || MonsterConfigMap.Count == 0)
             {
-                //var a = MonsterIDToConfigMap[monsterID]();
-                var tier = (monsterID - firstMonster) % 3;
-
-                if (tier == 0)
-                {
-                    // Common monsters are never allowed.
-                    MonsterConfigMap[monsterID].Set(false);
-                }
-                else if (tier == 1)
-                {
-                    // Uncommon monsters are only allowed if you don't have the corresponding uncommon or rare monster.
-                    var uncommonCount = monsterCounts.ContainsKey((int)monsterID) ? monsterCounts[(int)monsterID] : 0;
-                    var rareCount = monsterCounts.ContainsKey((int)(monsterID + 1)) ? monsterCounts[(int)(monsterID + 1)] : 0;
-                    MonsterConfigMap[monsterID].Set(uncommonCount == 0 && rareCount == 0);
-                }
-                else if (tier == 2)
-                {
-                    // Rare monsters are only allowed if you don't have the corresponding rare monster.
-                    var rareCount = monsterCounts.ContainsKey((int)monsterID) ? monsterCounts[(int)monsterID] : 0;
-                    MonsterConfigMap[monsterID].Set(rareCount == 0);
-                }
+                Log($"MonsterConfigMap is null, cannot update SmartMonsterSettings.", Color.OrangeRed);
+                return;
             }
 
-            for (var i = firstMonster; i <= lastMonster; i++)
+            if (GameData.UnitDataAddress == 0)
             {
-                UpdateMonsterSetting(i);
+                Log($"UnitDataAddress not determined, cannot update SmartMonsterSettings.", Color.OrangeRed);
+                return;
             }
 
-            _configuration?.Save();
-            settingsMenu.LoadConfig();
+            try
+            {
+                var monsterCounts = GetUnitCount();
+
+                var monsterIds = Enum.GetValues(typeof(MonsterID)).OfType<MonsterID>().ToList();
+
+                var firstMonster = monsterIds.Min();
+                var lastMonster = monsterIds.Max();
+
+                var changed = false;
+
+                void UpdateMonsterSetting(MonsterID monsterID)
+                {
+                    var tier = (monsterID - firstMonster) % 3;
+
+                    if (tier == 0)
+                    {
+                        // Common monsters are never allowed.
+                        if (MonsterConfigMap[monsterID].Get() != false)
+                        {
+                            changed = true;
+                            MonsterConfigMap[monsterID].Set(false);
+                        }
+                    }
+                    else if (tier == 1)
+                    {
+                        // Uncommon monsters are only allowed if you don't have the corresponding uncommon or rare monster.
+                        var uncommonCount = monsterCounts.ContainsKey((int)monsterID) ? monsterCounts[(int)monsterID] : 0;
+                        var rareCount = monsterCounts.ContainsKey((int)(monsterID + 1)) ? monsterCounts[(int)(monsterID + 1)] : 0;
+
+                        var newValue = uncommonCount == 0 && rareCount == 0;
+
+                        if (MonsterConfigMap[monsterID].Get() != newValue)
+                        {
+                            changed = true;
+                            MonsterConfigMap[monsterID].Set(newValue);
+                        }
+                    }
+                    else if (tier == 2)
+                    {
+                        // Rare monsters are only allowed if you don't have the corresponding rare monster.
+                        var rareCount = monsterCounts.ContainsKey((int)monsterID) ? monsterCounts[(int)monsterID] : 0;
+
+                        var newValue = rareCount == 0;
+
+                        if (MonsterConfigMap[monsterID].Get() != newValue)
+                        {
+                            changed = true;
+                            MonsterConfigMap[monsterID].Set(newValue);
+                        }
+                    }
+                }
+
+                for (var i = firstMonster; i <= lastMonster; i++)
+                {
+                    UpdateMonsterSetting(i);
+                }
+
+                if (changed)
+                {
+                    Log($"Smart Monster Settings updated based on current roster.", Color.LightGreen);
+
+                    _configuration?.Save();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"Error updating Smart Monster Settings: {ex.Message}", Color.OrangeRed);
+            }
         }
 
         /// <summary>
@@ -980,6 +1016,11 @@ namespace FFT_Egg_Control
             _spoilsOverlay.LastSoldCarcassList.Clear();
             _spoilsOverlay.LastOverstockCarcassGil = 0;
 
+            if (_configuration.Smart_Monster_Settings)
+            {
+                UpdateSmartMonsterSettings();
+
+            }
             if (!AutoPoachRewardsAllowed)
             {
                 Log($"No unit in the roster has learned Poach (AbilityID 0x{PoachAbilityID:X}); skipping AutoPoach rewards.", Color.Orange);
@@ -997,13 +1038,28 @@ namespace FFT_Egg_Control
         /// </summary>
         private void GenerateEgg(int i)
         {
-            var unitDataBase = GameData.UnitDataAddress + (nuint)(i * 0x258);
-            var jobId = Memory.Instance.Read<byte>(unitDataBase + 2);
-
-            var job = GameData.GetJob(jobId);
-
-            if (jobId >= 94 && jobId <= 141)
+            try
             {
+                var rosterUnit = GameData.GetRosterUnit(i);
+
+                var unitDataBase = GameData.UnitDataAddress + (nuint)(i * 0x258);
+                var unitIndex = rosterUnit.GetUnitIndex();
+                var jobId = rosterUnit.GetJob();
+
+                // Skip empty slots.
+                if (unitIndex == 0xff)
+                {
+                    return;
+                }
+
+                // Skip non-monster units.
+                if (jobId < 94 || jobId > 141)
+                {
+                    return;
+                }
+
+                var job = GameData.GetJob(jobId);
+
                 var jobCommonPoach = job.GetCommonPoach();
                 var jobRarePoach = job.GetRarePoach();
                 var jobEggId = job.GetEggId();
@@ -1050,7 +1106,7 @@ namespace FFT_Egg_Control
 
                 if (generatedMonsterID != -1)
                 {
-                    var generatedMonsterJob = GameData.GetJob(jobId);
+                    var generatedMonsterJob = GameData.GetJob(generatedMonsterID);
 
                     var generatedMonsterJobCommonPoach = generatedMonsterJob.GetCommonPoach();
                     var generatedMonsterJobRarePoach = generatedMonsterJob.GetRarePoach();
@@ -1105,6 +1161,11 @@ namespace FFT_Egg_Control
                     Log($"Monster {i} ({jobName}) failed egg roll: {rng}", Color.Salmon);
                 }
             }
+            catch (Exception ex)
+            {
+                Log($"Failed while generating egg for unit {i}: {ex.Message}", Color.Red);
+                return;
+            }
         }
 
         /// <summary>
@@ -1120,7 +1181,6 @@ namespace FFT_Egg_Control
 
             try
             {
-                //var jobRowData = GameData.GetRowPointer(GameData.JobTable, (int)monsterID);
                 var job = GameData.GetJob((int)monsterID);
 
                 var jobCommonPoach = job.GetCommonPoach();
@@ -1224,17 +1284,33 @@ namespace FFT_Egg_Control
                 color = Color.White;
             }
 
-            //_logger.WriteLine($"[{_modConfig.ModId}] {text}", color);
-            _imGuiShell.LogWriteLine(_modConfig.ModId, text, color, LoggerOutputTargetFlags.All);
+            if (_imGuiShell != null)
+            {
+                _imGuiShell.LogWriteLine(_modConfig.ModId, text, color, LoggerOutputTargetFlags.All);
+            } else
+            {
+                _logger.WriteLine($"[{_modConfig.ModId}] {text}", color);
+            }
         }
 
         #region Standard Overrides
         public override void ConfigurationUpdated(Config configuration)
         {
             _configuration = configuration;
+            
             if (settingsMenu != null)
             {
-                settingsMenu._configuration = configuration;
+                settingsMenu.Configuration = configuration;
+            }
+
+            if (_toastOverlay != null)
+            {
+                _toastOverlay.Configuration = configuration;
+            }
+
+            if (_spoilsOverlay != null)
+            {
+                _spoilsOverlay.Configuration = configuration;
             }
 
             _logger.WriteLine($"[{_modConfig.ModId}] Config Updated.");

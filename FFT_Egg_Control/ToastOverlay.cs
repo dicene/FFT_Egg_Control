@@ -11,11 +11,11 @@ namespace FFT_Egg_Control
     /// </summary>
     public class ToastOverlay : IImGuiComponent
     {
-        private readonly Config _configuration;
+        public Config Configuration;
 
         public ToastOverlay(Config configuration)
         {
-            _configuration = configuration;
+            Configuration = configuration;
         }
 
         public IImGui imGui { get; set; }
@@ -48,12 +48,12 @@ namespace FFT_Egg_Control
         /// </summary>
         public void AddMessage(string text, Color color)
         {
-            if (!_configuration.Walking_Poach_Toast_Enabled)
+            if (!Configuration.Walking_Poach_Toast_Enabled)
             {
                 return;
             }
 
-            var duration = Math.Max(1, _configuration.Walking_Poach_Toast_Duration);
+            var duration = Math.Max(1, Configuration.Walking_Poach_Toast_Duration);
             var now = DateTime.Now;
 
             lock (_lock)
@@ -75,7 +75,7 @@ namespace FFT_Egg_Control
 
         public void Render(IImGuiShell imGuiShell)
         {
-            if (!_configuration.Walking_Poach_Toast_Enabled)
+            if (!Configuration.Walking_Poach_Toast_Enabled)
             {
                 lock (_lock)
                 {

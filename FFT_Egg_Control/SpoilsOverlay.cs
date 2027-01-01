@@ -11,11 +11,11 @@ namespace FFT_Egg_Control
     //[ImGuiMenu(Category = "Mods", Priority = 0, Owner = "Egg Control")]
     public class SpoilsOverlay : IImGuiComponent
     {
-        public readonly Config _configuration;
+        public Config Configuration;
 
         public SpoilsOverlay(Config configuration)
         {
-            _configuration = configuration;
+            Configuration = configuration;
         }
 
         public IImGui imGui { get; set; }

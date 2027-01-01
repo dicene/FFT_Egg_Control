@@ -42,328 +42,334 @@ namespace FFT_Egg_Control.Configuration
         [Display(Order = 5)]
         public bool Require_Poach_For_Rewards { get; set; } = true;
 
+        [DisplayName("Smart Monster Settings")]
+        [Description("When enabled, automatically update Monster Settings based on your roster, allowing eggs for higher tier monsters than you have, poaching all other eggs.")]
+        [DefaultValue(true)]
+        [Display(Order = 6)]
+        public bool Smart_Monster_Settings { get; set; } = true;
+
         [DisplayName("Walking AutoPoach Toast")]
         [Description("Show a transient on-screen list of auto-poach results (carcasses/gil) that occur while moving around the world map. Messages are removed automatically after the configured duration.")]
         [DefaultValue(true)]
-        [Display(Order = 6)]
+        [Display(Order = 7)]
         public bool Walking_Poach_Toast_Enabled { get; set; } = true;
-
-        [DisplayName("Walking AutoPoach Toast Duration (seconds)")]
-        [Description("How long each walking auto-poach message remains on screen before being removed.")]
-        [DefaultValue(8)]
-        [Display(Order = 11)]
-        public int Walking_Poach_Toast_Duration { get; set; } = 8;
 
         [DisplayName("Rare Egg AutoPoach Rate")]
         [Description("Likelihood of generating and auto-poaching the rare egg from a creature after battle. Formula for this calculation is <rare>/256. Defaults to 6 (2.3% chance).")]
         [DefaultValue(true)]
-        [Display(Order = 7)]
+        [Display(Order = 8)]
         public int Rare_Egg_AutoPoach_Rate { get; set; } = 6;
 
         [DisplayName("Uncommon Egg AutoPoach Rate")]
         [Description("Likelihood of generating and auto-poaching the uncommon egg from a creature after battle. Formula for this calculation is <uncommon - rare>/256. Defaults to 16 (3.9% chance assuming default rare rate of 6).")]
         [DefaultValue(true)]
-        [Display(Order = 8)]
+        [Display(Order = 9)]
         public int Uncommon_Egg_AutoPoach_Rate { get; set; } = 16;
 
         [DisplayName("Common Egg AutoPoach Rate")]
         [Description("Likelihood of generating and auto-poaching the common egg from a creature after battle. Formula for this calculation is <common - uncommon>/256. Defaults to 32 (6.25% chance assuming default uncommon rate of 16)")]
         [DefaultValue(true)]
-        [Display(Order = 9)]
+        [Display(Order = 10)]
         public int Common_Egg_AutoPoach_Rate { get; set; } = 32;
 
         [DisplayName("Premium Poach Rate")]
         [Description("Likelihood of generating a premium carcass from an autopoach. Formula is <x>/256. Defaults to 31 (12.1% chance)")]
         [DefaultValue(true)]
-        [Display(Order = 10)]
+        [Display(Order = 11)]
         public int Premium_Poach_Rate { get; set; } = 31;
+
+        [DisplayName("Walking AutoPoach Toast Duration (seconds)")]
+        [Description("How long each walking auto-poach message remains on screen before being removed.")]
+        [DefaultValue(8)]
+        [Display(Order = 12)]
+        public int Walking_Poach_Toast_Duration { get; set; } = 8;
 
         [DisplayName("Keep Chocobo Eggs")]
         [Description("Whether to keep new Chocobo eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 12)]
+        [Display(Order = 13)]
         public bool Keep_Chocobos_Eggs { get; set; } = true;
 
         [DisplayName("Keep Black Chocobo Eggs")]
         [Description("Whether to keep new Black Chocobo eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 13)]
+        [Display(Order = 14)]
         public bool Keep_Black_Chocobos_Eggs { get; set; } = true;
 
         [DisplayName("Keep Red Chocobo Eggs")]
         [Description("Whether to keep new Red Chocobo eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 14)]
+        [Display(Order = 15)]
         public bool Keep_Red_Chocobos_Eggs { get; set; } = true;
 
         [DisplayName("Keep Goblin Eggs")]
         [Description("Whether to keep new Goblin eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 15)]
+        [Display(Order = 16)]
         public bool Keep_Goblins_Eggs { get; set; } = true;
 
         [DisplayName("Keep Black Goblin Eggs")]
         [Description("Whether to keep new Black Goblin eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 16)]
+        [Display(Order = 17)]
         public bool Keep_Black_Goblins_Eggs { get; set; } = true;
 
         [DisplayName("Keep Gobbledygook Eggs")]
         [Description("Whether to keep new Gobbledygook eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 17)]
+        [Display(Order = 18)]
         public bool Keep_Gobbledygooks_Eggs { get; set; } = true;
 
         [DisplayName("Keep Bomb Eggs")]
         [Description("Whether to keep new Bomb eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 18)]
+        [Display(Order = 19)]
         public bool Keep_Bombs_Eggs { get; set; } = true;
 
         [DisplayName("Keep Grenade Eggs")]
         [Description("Whether to keep new Grenade eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 19)]
+        [Display(Order = 20)]
         public bool Keep_Grenades_Eggs { get; set; } = true;
 
         [DisplayName("Keep Exploder Eggs")]
         [Description("Whether to keep new Exploder eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 20)]
+        [Display(Order = 21)]
         public bool Keep_Exploders_Eggs { get; set; } = true;
 
         [DisplayName("Keep Red Panther Eggs")]
         [Description("Whether to keep new Red Panther eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 21)]
+        [Display(Order = 22)]
         public bool Keep_Red_Panthers_Eggs { get; set; } = true;
 
         [DisplayName("Keep Coeurl Eggs")]
         [Description("Whether to keep new Coeurl eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 22)]
+        [Display(Order = 23)]
         public bool Keep_Coeurls_Eggs { get; set; } = true;
 
         [DisplayName("Keep Vampire Cat Eggs")]
         [Description("Whether to keep new Vampire Cat eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 23)]
+        [Display(Order = 24)]
         public bool Keep_Vampire_Cats_Eggs { get; set; } = true;
 
         [DisplayName("Keep Piscodaemon Eggs")]
         [Description("Whether to keep new Piscodaemon eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 24)]
+        [Display(Order = 25)]
         public bool Keep_Piscodaemons_Eggs { get; set; } = true;
 
         [DisplayName("Keep Squidraken Eggs")]
         [Description("Whether to keep new Squidraken eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 25)]
+        [Display(Order = 26)]
         public bool Keep_Squidrakens_Eggs { get; set; } = true;
 
         [DisplayName("Keep Mindflayer Eggs")]
         [Description("Whether to keep new Mindflayer eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 26)]
+        [Display(Order = 27)]
         public bool Keep_Mindflayers_Eggs { get; set; } = true;
 
         [DisplayName("Keep Skeleton Eggs")]
         [Description("Whether to keep new Skeleton eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 27)]
+        [Display(Order = 28)]
         public bool Keep_Skeletons_Eggs { get; set; } = true;
 
         [DisplayName("Keep Bonesnatch Eggs")]
         [Description("Whether to keep new Bonesnatch eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 28)]
+        [Display(Order = 29)]
         public bool Keep_Bonesnatchs_Eggs { get; set; } = true;
 
         [DisplayName("Keep Skeletal Fiend Eggs")]
         [Description("Whether to keep new Skeletal Fiend eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 29)]
+        [Display(Order = 30)]
         public bool Keep_Skeletal_Fiends_Eggs { get; set; } = true;
 
         [DisplayName("Keep Ghoul Eggs")]
         [Description("Whether to keep new Ghoul eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 30)]
+        [Display(Order = 31)]
         public bool Keep_Ghouls_Eggs { get; set; } = true;
 
         [DisplayName("Keep Ghast Eggs")]
         [Description("Whether to keep new Ghast eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 31)]
+        [Display(Order = 32)]
         public bool Keep_Ghasts_Eggs { get; set; } = true;
 
         [DisplayName("Keep Revenant Eggs")]
         [Description("Whether to keep new Revenant eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 32)]
+        [Display(Order = 33)]
         public bool Keep_Revenants_Eggs { get; set; } = true;
 
         [DisplayName("Keep Floating Eye Eggs")]
         [Description("Whether to keep new Floating Eye eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 33)]
+        [Display(Order = 34)]
         public bool Keep_Floating_Eyes_Eggs { get; set; } = true;
 
         [DisplayName("Keep Ahriman Eggs")]
         [Description("Whether to keep new Ahriman eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 34)]
+        [Display(Order = 35)]
         public bool Keep_Ahrimans_Eggs { get; set; } = true;
 
         [DisplayName("Keep Plague Horror Eggs")]
         [Description("Whether to keep new Plague Horror eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 35)]
+        [Display(Order = 36)]
         public bool Keep_Plague_Horrors_Eggs { get; set; } = true;
 
         [DisplayName("Keep Jura Aevis Eggs")]
         [Description("Whether to keep new Jura Aevis eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 36)]
+        [Display(Order = 37)]
         public bool Keep_Jura_Aeviss_Eggs { get; set; } = true;
 
         [DisplayName("Keep Steelhawk Eggs")]
         [Description("Whether to keep new Steelhawk eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 37)]
+        [Display(Order = 38)]
         public bool Keep_Steelhawks_Eggs { get; set; } = true;
 
         [DisplayName("Keep Cockatrice Eggs")]
         [Description("Whether to keep new Cockatrice eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 38)]
+        [Display(Order = 39)]
         public bool Keep_Cockatrices_Eggs { get; set; } = true;
 
         [DisplayName("Keep Pig Eggs")]
         [Description("Whether to keep new Pig eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 39)]
+        [Display(Order = 40)]
         public bool Keep_Pigs_Eggs { get; set; } = true;
 
         [DisplayName("Keep Swine Eggs")]
         [Description("Whether to keep new Swine eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 40)]
+        [Display(Order = 41)]
         public bool Keep_Swines_Eggs { get; set; } = true;
 
         [DisplayName("Keep Wild Boar Eggs")]
         [Description("Whether to keep new Wild Boar eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 41)]
+        [Display(Order = 42)]
         public bool Keep_Wild_Boars_Eggs { get; set; } = true;
 
         [DisplayName("Keep Dryad Eggs")]
         [Description("Whether to keep new Dryad eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 42)]
+        [Display(Order = 43)]
         public bool Keep_Dryads_Eggs { get; set; } = true;
 
         [DisplayName("Keep Treant Eggs")]
         [Description("Whether to keep new Treant eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 43)]
+        [Display(Order = 44)]
         public bool Keep_Treants_Eggs { get; set; } = true;
 
         [DisplayName("Keep Elder Treant Eggs")]
         [Description("Whether to keep new Elder Treant eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 44)]
+        [Display(Order = 45)]
         public bool Keep_Elder_Treants_Eggs { get; set; } = true;
 
         [DisplayName("Keep Wisenkin Eggs")]
         [Description("Whether to keep new Wisenkin eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 45)]
+        [Display(Order = 46)]
         public bool Keep_Wisenkins_Eggs { get; set; } = true;
 
         [DisplayName("Keep Minotaur Eggs")]
         [Description("Whether to keep new Minotaur eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 46)]
+        [Display(Order = 47)]
         public bool Keep_Minotaurs_Eggs { get; set; } = true;
 
         [DisplayName("Keep Sekhret Eggs")]
         [Description("Whether to keep new Sekhret eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 47)]
+        [Display(Order = 48)]
         public bool Keep_Sekhrets_Eggs { get; set; } = true;
 
         [DisplayName("Keep Malboro Eggs")]
         [Description("Whether to keep new Malboro eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 48)]
+        [Display(Order = 49)]
         public bool Keep_Malboros_Eggs { get; set; } = true;
 
         [DisplayName("Keep Ochu Eggs")]
         [Description("Whether to keep new Ochu eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 49)]
+        [Display(Order = 50)]
         public bool Keep_Ochus_Eggs { get; set; } = true;
 
         [DisplayName("Keep Greater Malboro Eggs")]
         [Description("Whether to keep new Greater Malboro eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 50)]
+        [Display(Order = 51)]
         public bool Keep_Greater_Malboros_Eggs { get; set; } = true;
 
         [DisplayName("Keep Behemoth Eggs")]
         [Description("Whether to keep new Behemoth eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 51)]
+        [Display(Order = 52)]
         public bool Keep_Behemoths_Eggs { get; set; } = true;
 
         [DisplayName("Keep Behemoth King Eggs")]
         [Description("Whether to keep new Behemoth King eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 52)]
+        [Display(Order = 53)]
         public bool Keep_Behemoth_Kings_Eggs { get; set; } = true;
 
         [DisplayName("Keep Dark Behemoth Eggs")]
         [Description("Whether to keep new Dark Behemoth eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 53)]
+        [Display(Order = 54)]
         public bool Keep_Dark_Behemoths_Eggs { get; set; } = true;
 
         [DisplayName("Keep Dragon Eggs")]
         [Description("Whether to keep new Dragon eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 54)]
+        [Display(Order = 55)]
         public bool Keep_Dragons_Eggs { get; set; } = true;
 
         [DisplayName("Keep Blue Dragon Eggs")]
         [Description("Whether to keep new Blue Dragon eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 55)]
+        [Display(Order = 56)]
         public bool Keep_Blue_Dragons_Eggs { get; set; } = true;
 
         [DisplayName("Keep Red Dragon Eggs")]
         [Description("Whether to keep new Red Dragon eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 56)]
+        [Display(Order = 57)]
         public bool Keep_Red_Dragons_Eggs { get; set; } = true;
 
         [DisplayName("Keep Hydra Eggs")]
         [Description("Whether to keep new Hydra eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 57)]
+        [Display(Order = 58)]
         public bool Keep_Hydras_Eggs { get; set; } = true;
 
         [DisplayName("Keep Greater Hydra Eggs")]
         [Description("Whether to keep new Greater Hydra eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 58)]
+        [Display(Order = 59)]
         public bool Keep_Greater_Hydras_Eggs { get; set; } = true;
 
         [DisplayName("Keep Tiamat Eggs")]
         [Description("Whether to keep new Tiamat eggs.")]
         [DefaultValue(true)]
-        [Display(Order = 59)]
+        [Display(Order = 60)]
         public bool Keep_Tiamats_Eggs { get; set; } = true;
 
         //[DisplayName("AutoPoach Chocobo")]

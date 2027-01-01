@@ -3,6 +3,7 @@ using Reloaded.Memory;
 using Reloaded.Memory.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Text;
 using System.Linq;
@@ -120,6 +121,7 @@ namespace FFT_Egg_Control
         private Dictionary<int, PoachItem> poachItemCache = new();
         private Dictionary<int, Item> itemCache = new();
         private Dictionary<int, Egg> eggCache = new();
+        private Dictionary<int, RosterUnit> rosterUnitCache = new();
         public abstract class DataEntry
         {
             internal ulong pointer { get; init; }
@@ -132,17 +134,17 @@ namespace FFT_Egg_Control
                 Id = id;
                 gameDataService = service;
 
-                pointer = gameDataService.GetRowPointer(TablePointer, id);
+                try
+                {
+                    pointer = gameDataService.GetRowPointer(TablePointer, id);
+                }
+                catch (Exception ex)
+                {
+                    gameDataService.log($"Failed to get pointer for DataEntry {id} of type {this.GetType().Name}: {ex.Message}");
+                    throw;
+                }
             }
         }
-
-        /*
-         * 
-         * public const int JobTableId = 0x2E;
-        public const int EggTableId = 0x136;
-        public const int ItemTableId = 0x2D;
-        public const int PoachItemTableId = 0xEC;
-         * */
 
         public class Item : DataEntry
         {
@@ -234,12 +236,20 @@ namespace FFT_Egg_Control
                 return cachedPointer;
             }
 
-            var nexModule = Memory.Instance.Read<UInt64>(NexModulePointerAddress);
-            var result = GetTable_Func(nexModule, tableID);
-            
-            tablePointerCache[tableID] = result;
+            try
+            {
+                var nexModule = Memory.Instance.Read<UInt64>(NexModulePointerAddress);
+                var result = GetTable_Func(nexModule, tableID);
 
-            return result;
+                tablePointerCache[tableID] = result;
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                log($"Error retrieving table pointer for table ID {tableID}: {ex.Message}", Color.Red);
+                throw;
+            }
         }
 
         public ulong GetRowPointer(ulong tablePointer, int key)
@@ -249,12 +259,20 @@ namespace FFT_Egg_Control
                 return cachedRowPointer;
             }
 
-            var row = NexSearchRow1K_Func(tablePointer, key);
-            var result = NexGetRowData_Func(row);
-            
-            rowPointerCache.Add((tablePointer, key), result);
+            try
+            {
+                var row = NexSearchRow1K_Func(tablePointer, key);
+                var result = NexGetRowData_Func(row);
 
-            return result;
+                rowPointerCache.Add((tablePointer, key), result);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                log($"Error retrieving row data for table pointer {tablePointer} and key {key}: {ex.Message}", Color.Red);
+                throw;
+            }
         }
 
         public Job GetJob(int jobID)
@@ -264,11 +282,19 @@ namespace FFT_Egg_Control
                 return cachedJobRow;
             }
 
-            var jobRowData = new Job(jobID, this);
+            try
+            {
+                var jobRowData = new Job(jobID, this);
 
-            jobCache[jobID] = jobRowData;
+                jobCache[jobID] = jobRowData;
 
-            return jobRowData;
+                return jobRowData;
+            }
+            catch (Exception ex)
+            {
+                log($"Error retrieving job data for job ID {jobID}: {ex.Message}", Color.Red);
+                throw;
+            }
         }
 
         public PoachItem GetPoachItem(int poachId)
@@ -278,11 +304,19 @@ namespace FFT_Egg_Control
                 return cachedPoachItem;
             }
 
-            var poachItem = new PoachItem(poachId, this);
+            try
+            {
+                var poachItem = new PoachItem(poachId, this);
 
-            poachItemCache[poachId] = poachItem;
+                poachItemCache[poachId] = poachItem;
 
-            return poachItem;
+                return poachItem;
+            }
+            catch (Exception ex)
+            {
+                log($"Error retrieving poach item data for poach ID {poachId}: {ex.Message}", Color.Red);
+                throw;
+            }
         }
 
         public Item GetItem(int itemId)
@@ -292,11 +326,21 @@ namespace FFT_Egg_Control
                 return cachedItem;
             }
 
-            var item = new Item(itemId, this);
+            try
+            {
 
-            itemCache[itemId] = item;
 
-            return item;
+                var item = new Item(itemId, this);
+
+                itemCache[itemId] = item;
+
+                return item;
+            }
+            catch (Exception ex)
+            {
+                log($"Error retrieving item data for item ID {itemId}: {ex.Message}", Color.Red);
+                throw;
+            }
         }
 
         public Egg GetEgg(int eggId)
@@ -306,11 +350,41 @@ namespace FFT_Egg_Control
                 return cachedEggItem;
             }
 
-            var egg = new Egg(eggId, this);
+            try
+            {
+                var egg = new Egg(eggId, this);
 
-            eggCache[eggId] = egg;
+                eggCache[eggId] = egg;
 
-            return egg;
+                return egg;
+            }
+            catch (Exception ex)
+            {
+                log($"Error retrieving egg data for egg ID {eggId}: {ex.Message}", Color.Red);
+                throw;
+            }
+        }
+
+        public RosterUnit GetRosterUnit(int saveSlot)
+        {
+            if (rosterUnitCache.TryGetValue(saveSlot, out var cachedRosterUnit))
+            {
+                return cachedRosterUnit;
+            }
+
+            try
+            {
+                var rosterUnit = new RosterUnit(saveSlot, this);
+
+                rosterUnitCache[saveSlot] = rosterUnit;
+
+                return rosterUnit;
+            }
+            catch (Exception ex)
+            {
+                log($"Error retrieving rosterUnit data for slot {saveSlot}: {ex.Message}", Color.Red);
+                throw;
+            }
         }
 
         public byte GetCarcassCount(int carcassId)
@@ -321,6 +395,81 @@ namespace FFT_Egg_Control
         public void SetCarcassCount(int carcassId, byte count)
         {
             Memory.Instance.SafeWrite(CarcassCountsAddress + (nuint)carcassId, new Span<byte>([count]));
+        }
+        
+        public readonly record struct DismissedUnit(sbyte ChrIndex, ushort SaveSlot, byte SpriteSet, byte UnitIndex, byte Job, byte Index2)
+        {
+            public bool IsMonster => (MonsterID)Job is >= MonsterID.Chocobo and <= MonsterID.Tiamat;
+
+            public MonsterID MonsterType => (MonsterID)Job;
+        }
+
+        public RosterUnit? ReadDismissedUnit()
+        {
+            if (ChrIndexAddress == 0 || ChrListRva == 0 || UnitDataAddress == 0)
+            {
+                return null;
+            }
+
+            var chrIndex = Memory.Instance.Read<sbyte>(ChrIndexAddress);
+            if (chrIndex < 0)
+            {
+                return null;
+            }
+
+            var imageBase = (nuint)Process.GetCurrentProcess().MainModule.BaseAddress;
+            var chrEntry = ChrListRva + imageBase + (nuint)(chrIndex * 8);
+            var chr = Memory.Instance.Read<nuint>(chrEntry);
+            if (chr == 0)
+            {
+                return null;
+            }
+
+            var saveSlot = Memory.Instance.Read<UInt16>(chr + 0x2C);
+            if (saveSlot > 54)
+            {
+                return null;
+            }
+
+            var unit = GetRosterUnit(saveSlot);
+
+            return unit;
+        }
+
+        public class RosterUnit
+        {
+            public int SaveSlot { get; init; }
+            private nuint baseAddress { get; init; }
+            protected readonly GameDataService gameDataService;
+
+            public bool IsMonster => (MonsterID)GetJob() is >= MonsterID.Chocobo and <= MonsterID.Tiamat;
+            public MonsterID MonsterType => (MonsterID)GetJob();
+
+            public RosterUnit(int saveSlot, GameDataService dataService)
+            {
+                gameDataService = dataService;
+                baseAddress = gameDataService.UnitDataAddress + (nuint)(saveSlot * 0x258);
+            }
+
+            public byte GetSpriteSet()
+            {
+                return Memory.Instance.Read<byte>(baseAddress + 0x0);
+            }
+
+            public byte GetUnitIndex()
+            {
+                return Memory.Instance.Read<byte>(baseAddress + 0x1);
+            }
+
+            public byte GetJob()
+            {
+                return Memory.Instance.Read<byte>(baseAddress + 0x2);
+            }
+
+            public byte GetIndex2()
+            {
+                return Memory.Instance.Read<byte>(baseAddress + 0x2C);
+            }
         }
     }
 }

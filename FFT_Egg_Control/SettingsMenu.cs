@@ -15,11 +15,11 @@ namespace FFT_Egg_Control
     [ImGuiMenu(Category = "Mods", Priority = 0, Owner = "Egg Control")]
     public class SettingsMenu : IImGuiComponent
     {
-        public Config _configuration { get; set; }
+        public Config Configuration { get; set; }
 
         public SettingsMenu(Config configuration)
         {
-            _configuration = configuration;
+            Configuration = configuration;
             LoadConfig();
         }
 
@@ -315,9 +315,10 @@ namespace FFT_Egg_Control
                     //imGui.Text("Monster Auto-Poach Settings:");
 
                     var monsterCounts = MonsterUnitCount;
+
                     var maxNameSize = imGui.CalcTextSize("Greater Malboros_12345678");
 
-                    void DrawMonsterCheckbox(MonsterID monsterID, ref bool enabledValue, ref bool autoPoachValue)
+                    void DrawMonsterCheckbox(MonsterID monsterID, ref bool enabledValue, ref bool autoPoachValue, bool interactable)
                     {
                         imGui.TableNextRow();
                         imGui.TableNextColumn();
@@ -332,8 +333,11 @@ namespace FFT_Egg_Control
                         imGui.TextColored(monsterCount > 0 ? Color.White.ToV4() : Color.DarkGray.ToV4(), monsterCount.ToString());
                         //imGui.SameLine();
                         imGui.TableNextColumn();
-                        
+
+                        imGui.BeginDisabled(interactable);
                         ConfigChanged = ConfigChanged || imGui.Checkbox($"##Keep_Eggs_{monsterName}", ref enabledValue);
+                        imGui.EndDisabled();
+
                         //ConfigChanged = ConfigChanged || imGui.Checkbox($"Enabled##{monsterName}", ref enabledValue);
                         //imGui.SameLine();
 
@@ -362,10 +366,15 @@ namespace FFT_Egg_Control
 
                     if (imGui.Checkbox("Smart Monster Settings", ref Smart_Monster_Settings))
                     {
+                        Configuration.Smart_Monster_Settings = Smart_Monster_Settings;
+                        ConfigChanged = true;
+
                         if (Smart_Monster_Settings)
                         {
                             UpdateSmartMonsterSettings?.Invoke();
                         }
+
+                        LoadConfig();
                     }
 
                     if (imGui.CollapsingHeader("Individual Monster Settings", ImGuiTreeNodeFlags.ImGuiTreeNodeFlags_None))
@@ -394,69 +403,71 @@ namespace FFT_Egg_Control
                             //imGui.TableNextColumn();
                             //imGui.Text("AutoPoach");
 
-                            DrawMonsterCheckbox(MonsterID.Chocobo, ref Keep_Chocobos_Eggs, ref AutoPoach_Chocobos);
-                            DrawMonsterCheckbox(MonsterID.Black_Chocobo, ref Keep_Black_Chocobos_Eggs, ref AutoPoach_Black_Chocobos);
-                            DrawMonsterCheckbox(MonsterID.Red_Chocobo, ref Keep_Red_Chocobos_Eggs, ref AutoPoach_Red_Chocobos);
+                            var interactable = Configuration.Smart_Monster_Settings;
+
+                            DrawMonsterCheckbox(MonsterID.Chocobo, ref Keep_Chocobos_Eggs, ref AutoPoach_Chocobos, interactable);
+                            DrawMonsterCheckbox(MonsterID.Black_Chocobo, ref Keep_Black_Chocobos_Eggs, ref AutoPoach_Black_Chocobos, interactable);
+                            DrawMonsterCheckbox(MonsterID.Red_Chocobo, ref Keep_Red_Chocobos_Eggs, ref AutoPoach_Red_Chocobos, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Goblin, ref Keep_Goblins_Eggs, ref AutoPoach_Goblins);
-                            DrawMonsterCheckbox(MonsterID.Black_Goblin, ref Keep_Black_Goblins_Eggs, ref AutoPoach_Black_Goblins);
-                            DrawMonsterCheckbox(MonsterID.Gobbledygook, ref Keep_Gobbledygooks_Eggs, ref AutoPoach_Gobbledygooks);
+                            DrawMonsterCheckbox(MonsterID.Goblin, ref Keep_Goblins_Eggs, ref AutoPoach_Goblins, interactable);
+                            DrawMonsterCheckbox(MonsterID.Black_Goblin, ref Keep_Black_Goblins_Eggs, ref AutoPoach_Black_Goblins, interactable);
+                            DrawMonsterCheckbox(MonsterID.Gobbledygook, ref Keep_Gobbledygooks_Eggs, ref AutoPoach_Gobbledygooks, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Bomb, ref Keep_Bombs_Eggs, ref AutoPoach_Bombs);
-                            DrawMonsterCheckbox(MonsterID.Grenade, ref Keep_Grenades_Eggs, ref AutoPoach_Grenades);
-                            DrawMonsterCheckbox(MonsterID.Exploder, ref Keep_Exploders_Eggs, ref AutoPoach_Exploders);
+                            DrawMonsterCheckbox(MonsterID.Bomb, ref Keep_Bombs_Eggs, ref AutoPoach_Bombs, interactable);
+                            DrawMonsterCheckbox(MonsterID.Grenade, ref Keep_Grenades_Eggs, ref AutoPoach_Grenades, interactable);
+                            DrawMonsterCheckbox(MonsterID.Exploder, ref Keep_Exploders_Eggs, ref AutoPoach_Exploders, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Red_Panther, ref Keep_Red_Panthers_Eggs, ref AutoPoach_Red_Panthers);
-                            DrawMonsterCheckbox(MonsterID.Coeurl, ref Keep_Coeurls_Eggs, ref AutoPoach_Coeurls);
-                            DrawMonsterCheckbox(MonsterID.Vampire_Cat, ref Keep_Vampire_Cats_Eggs, ref AutoPoach_Vampire_Cats);
+                            DrawMonsterCheckbox(MonsterID.Red_Panther, ref Keep_Red_Panthers_Eggs, ref AutoPoach_Red_Panthers, interactable);
+                            DrawMonsterCheckbox(MonsterID.Coeurl, ref Keep_Coeurls_Eggs, ref AutoPoach_Coeurls, interactable);
+                            DrawMonsterCheckbox(MonsterID.Vampire_Cat, ref Keep_Vampire_Cats_Eggs, ref AutoPoach_Vampire_Cats, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Piscodaemon, ref Keep_Piscodaemons_Eggs, ref AutoPoach_Piscodaemons);
-                            DrawMonsterCheckbox(MonsterID.Squidraken, ref Keep_Squidrakens_Eggs, ref AutoPoach_Squidrakens);
-                            DrawMonsterCheckbox(MonsterID.Mindflayer, ref Keep_Mindflayers_Eggs, ref AutoPoach_Mindflayers);
+                            DrawMonsterCheckbox(MonsterID.Piscodaemon, ref Keep_Piscodaemons_Eggs, ref AutoPoach_Piscodaemons, interactable);
+                            DrawMonsterCheckbox(MonsterID.Squidraken, ref Keep_Squidrakens_Eggs, ref AutoPoach_Squidrakens, interactable);
+                            DrawMonsterCheckbox(MonsterID.Mindflayer, ref Keep_Mindflayers_Eggs, ref AutoPoach_Mindflayers, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Skeleton, ref Keep_Skeletons_Eggs, ref AutoPoach_Skeletons);
-                            DrawMonsterCheckbox(MonsterID.Bonesnatch, ref Keep_Bonesnatchs_Eggs, ref AutoPoach_Bonesnatchs);
-                            DrawMonsterCheckbox(MonsterID.Skeletal_Fiend, ref Keep_Skeletal_Fiends_Eggs, ref AutoPoach_Skeletal_Fiends);
+                            DrawMonsterCheckbox(MonsterID.Skeleton, ref Keep_Skeletons_Eggs, ref AutoPoach_Skeletons, interactable);
+                            DrawMonsterCheckbox(MonsterID.Bonesnatch, ref Keep_Bonesnatchs_Eggs, ref AutoPoach_Bonesnatchs, interactable);
+                            DrawMonsterCheckbox(MonsterID.Skeletal_Fiend, ref Keep_Skeletal_Fiends_Eggs, ref AutoPoach_Skeletal_Fiends, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Ghoul, ref Keep_Ghouls_Eggs, ref AutoPoach_Ghouls);
-                            DrawMonsterCheckbox(MonsterID.Ghast, ref Keep_Ghasts_Eggs, ref AutoPoach_Ghasts);
-                            DrawMonsterCheckbox(MonsterID.Revenant, ref Keep_Revenants_Eggs, ref AutoPoach_Revenants);
+                            DrawMonsterCheckbox(MonsterID.Ghoul, ref Keep_Ghouls_Eggs, ref AutoPoach_Ghouls, interactable);
+                            DrawMonsterCheckbox(MonsterID.Ghast, ref Keep_Ghasts_Eggs, ref AutoPoach_Ghasts, interactable);
+                            DrawMonsterCheckbox(MonsterID.Revenant, ref Keep_Revenants_Eggs, ref AutoPoach_Revenants, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Floating_Eye, ref Keep_Floating_Eyes_Eggs, ref AutoPoach_Floating_Eyes);
-                            DrawMonsterCheckbox(MonsterID.Ahriman, ref Keep_Ahrimans_Eggs, ref AutoPoach_Ahrimans);
-                            DrawMonsterCheckbox(MonsterID.Plague_Horror, ref Keep_Plague_Horrors_Eggs, ref AutoPoach_Plague_Horrors);
+                            DrawMonsterCheckbox(MonsterID.Floating_Eye, ref Keep_Floating_Eyes_Eggs, ref AutoPoach_Floating_Eyes, interactable);
+                            DrawMonsterCheckbox(MonsterID.Ahriman, ref Keep_Ahrimans_Eggs, ref AutoPoach_Ahrimans, interactable);
+                            DrawMonsterCheckbox(MonsterID.Plague_Horror, ref Keep_Plague_Horrors_Eggs, ref AutoPoach_Plague_Horrors, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Jura_Aevis, ref Keep_Jura_Aeviss_Eggs, ref AutoPoach_Jura_Aeviss);
-                            DrawMonsterCheckbox(MonsterID.Steelhawk, ref Keep_Steelhawks_Eggs, ref AutoPoach_Steelhawks);
-                            DrawMonsterCheckbox(MonsterID.Cockatrice, ref Keep_Cockatrices_Eggs, ref AutoPoach_Cockatrices);
+                            DrawMonsterCheckbox(MonsterID.Jura_Aevis, ref Keep_Jura_Aeviss_Eggs, ref AutoPoach_Jura_Aeviss, interactable);
+                            DrawMonsterCheckbox(MonsterID.Steelhawk, ref Keep_Steelhawks_Eggs, ref AutoPoach_Steelhawks, interactable);
+                            DrawMonsterCheckbox(MonsterID.Cockatrice, ref Keep_Cockatrices_Eggs, ref AutoPoach_Cockatrices, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Pig, ref Keep_Pigs_Eggs, ref AutoPoach_Pigs);
-                            DrawMonsterCheckbox(MonsterID.Swine, ref Keep_Swines_Eggs, ref AutoPoach_Swines);
-                            DrawMonsterCheckbox(MonsterID.Wild_Boar, ref Keep_Wild_Boars_Eggs, ref AutoPoach_Wild_Boars);
+                            DrawMonsterCheckbox(MonsterID.Pig, ref Keep_Pigs_Eggs, ref AutoPoach_Pigs, interactable);
+                            DrawMonsterCheckbox(MonsterID.Swine, ref Keep_Swines_Eggs, ref AutoPoach_Swines, interactable);
+                            DrawMonsterCheckbox(MonsterID.Wild_Boar, ref Keep_Wild_Boars_Eggs, ref AutoPoach_Wild_Boars, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Dryad, ref Keep_Dryads_Eggs, ref AutoPoach_Dryads);
-                            DrawMonsterCheckbox(MonsterID.Treant, ref Keep_Treants_Eggs, ref AutoPoach_Treants);
-                            DrawMonsterCheckbox(MonsterID.Elder_Treant, ref Keep_Elder_Treants_Eggs, ref AutoPoach_Elder_Treants);
+                            DrawMonsterCheckbox(MonsterID.Dryad, ref Keep_Dryads_Eggs, ref AutoPoach_Dryads, interactable);
+                            DrawMonsterCheckbox(MonsterID.Treant, ref Keep_Treants_Eggs, ref AutoPoach_Treants, interactable);
+                            DrawMonsterCheckbox(MonsterID.Elder_Treant, ref Keep_Elder_Treants_Eggs, ref AutoPoach_Elder_Treants, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Wisenkin, ref Keep_Wisenkins_Eggs, ref AutoPoach_Wisenkins);
-                            DrawMonsterCheckbox(MonsterID.Minotaur, ref Keep_Minotaurs_Eggs, ref AutoPoach_Minotaurs);
-                            DrawMonsterCheckbox(MonsterID.Sekhret, ref Keep_Sekhrets_Eggs, ref AutoPoach_Sekhrets);
+                            DrawMonsterCheckbox(MonsterID.Wisenkin, ref Keep_Wisenkins_Eggs, ref AutoPoach_Wisenkins, interactable);
+                            DrawMonsterCheckbox(MonsterID.Minotaur, ref Keep_Minotaurs_Eggs, ref AutoPoach_Minotaurs, interactable);
+                            DrawMonsterCheckbox(MonsterID.Sekhret, ref Keep_Sekhrets_Eggs, ref AutoPoach_Sekhrets, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Malboro, ref Keep_Malboros_Eggs, ref AutoPoach_Malboros);
-                            DrawMonsterCheckbox(MonsterID.Ochu, ref Keep_Ochus_Eggs, ref AutoPoach_Ochus);
-                            DrawMonsterCheckbox(MonsterID.Greater_Malboro, ref Keep_Greater_Malboros_Eggs, ref AutoPoach_Greater_Malboros);
+                            DrawMonsterCheckbox(MonsterID.Malboro, ref Keep_Malboros_Eggs, ref AutoPoach_Malboros, interactable);
+                            DrawMonsterCheckbox(MonsterID.Ochu, ref Keep_Ochus_Eggs, ref AutoPoach_Ochus, interactable);
+                            DrawMonsterCheckbox(MonsterID.Greater_Malboro, ref Keep_Greater_Malboros_Eggs, ref AutoPoach_Greater_Malboros, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Behemoth, ref Keep_Behemoths_Eggs, ref AutoPoach_Behemoths);
-                            DrawMonsterCheckbox(MonsterID.Behemoth_King, ref Keep_Behemoth_Kings_Eggs, ref AutoPoach_Behemoth_Kings);
-                            DrawMonsterCheckbox(MonsterID.Dark_Behemoth, ref Keep_Dark_Behemoths_Eggs, ref AutoPoach_Dark_Behemoths);
+                            DrawMonsterCheckbox(MonsterID.Behemoth, ref Keep_Behemoths_Eggs, ref AutoPoach_Behemoths, interactable);
+                            DrawMonsterCheckbox(MonsterID.Behemoth_King, ref Keep_Behemoth_Kings_Eggs, ref AutoPoach_Behemoth_Kings, interactable);
+                            DrawMonsterCheckbox(MonsterID.Dark_Behemoth, ref Keep_Dark_Behemoths_Eggs, ref AutoPoach_Dark_Behemoths, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Dragon, ref Keep_Dragons_Eggs, ref AutoPoach_Dragons);
-                            DrawMonsterCheckbox(MonsterID.Blue_Dragon, ref Keep_Blue_Dragons_Eggs, ref AutoPoach_Blue_Dragons);
-                            DrawMonsterCheckbox(MonsterID.Red_Dragon, ref Keep_Red_Dragons_Eggs, ref AutoPoach_Red_Dragons);
+                            DrawMonsterCheckbox(MonsterID.Dragon, ref Keep_Dragons_Eggs, ref AutoPoach_Dragons, interactable);
+                            DrawMonsterCheckbox(MonsterID.Blue_Dragon, ref Keep_Blue_Dragons_Eggs, ref AutoPoach_Blue_Dragons, interactable);
+                            DrawMonsterCheckbox(MonsterID.Red_Dragon, ref Keep_Red_Dragons_Eggs, ref AutoPoach_Red_Dragons, interactable);
                             TableRowSeparator();
-                            DrawMonsterCheckbox(MonsterID.Hydra, ref Keep_Hydras_Eggs, ref AutoPoach_Hydras);
-                            DrawMonsterCheckbox(MonsterID.Greater_Hydra, ref Keep_Greater_Hydras_Eggs, ref AutoPoach_Greater_Hydras);
-                            DrawMonsterCheckbox(MonsterID.Tiamat, ref Keep_Tiamats_Eggs, ref AutoPoach_Tiamats);
+                            DrawMonsterCheckbox(MonsterID.Hydra, ref Keep_Hydras_Eggs, ref AutoPoach_Hydras, interactable);
+                            DrawMonsterCheckbox(MonsterID.Greater_Hydra, ref Keep_Greater_Hydras_Eggs, ref AutoPoach_Greater_Hydras, interactable);
+                            DrawMonsterCheckbox(MonsterID.Tiamat, ref Keep_Tiamats_Eggs, ref AutoPoach_Tiamats, interactable);
                             imGui.PopStyleColor();
                             imGui.PopStyleColor();
                             imGui.EndTable();
@@ -489,68 +500,69 @@ namespace FFT_Egg_Control
 
         public void LoadConfig()
         {
-            Egg_Culling_Enabled = _configuration.Egg_Culling_Enabled;
-            Egg_AutoPoach_Enabled = _configuration.Egg_AutoPoach_Enabled;
-            Dismiss_Poaching_Enabled = _configuration.Dismiss_Poaching_Enabled;
-            AfterBattle_Poaching_Enabled = _configuration.AfterBattle_Poaching_Enabled;
-            Require_Poach_For_Rewards = _configuration.Require_Poach_For_Rewards;
-            Walking_Poach_Toast_Enabled = _configuration.Walking_Poach_Toast_Enabled;
-            Walking_Poach_Toast_Duration = _configuration.Walking_Poach_Toast_Duration;
-            Logging_Enabled = _configuration.Logging_Enabled;
+            Egg_Culling_Enabled = Configuration.Egg_Culling_Enabled;
+            Egg_AutoPoach_Enabled = Configuration.Egg_AutoPoach_Enabled;
+            Dismiss_Poaching_Enabled = Configuration.Dismiss_Poaching_Enabled;
+            AfterBattle_Poaching_Enabled = Configuration.AfterBattle_Poaching_Enabled;
+            Require_Poach_For_Rewards = Configuration.Require_Poach_For_Rewards;
+            Walking_Poach_Toast_Enabled = Configuration.Walking_Poach_Toast_Enabled;
+            Walking_Poach_Toast_Duration = Configuration.Walking_Poach_Toast_Duration;
+            Logging_Enabled = Configuration.Logging_Enabled;
+            Smart_Monster_Settings = Configuration.Smart_Monster_Settings;
 
-            Rare_Egg_AutoPoach_Rate = _configuration.Rare_Egg_AutoPoach_Rate;
-            Uncommon_Egg_AutoPoach_Rate = _configuration.Uncommon_Egg_AutoPoach_Rate;
-            Common_Egg_AutoPoach_Rate = _configuration.Common_Egg_AutoPoach_Rate;
-            Premium_Poach_Rate = _configuration.Premium_Poach_Rate;
+            Rare_Egg_AutoPoach_Rate = Configuration.Rare_Egg_AutoPoach_Rate;
+            Uncommon_Egg_AutoPoach_Rate = Configuration.Uncommon_Egg_AutoPoach_Rate;
+            Common_Egg_AutoPoach_Rate = Configuration.Common_Egg_AutoPoach_Rate;
+            Premium_Poach_Rate = Configuration.Premium_Poach_Rate;
 
-            Keep_Chocobos_Eggs = _configuration.Keep_Chocobos_Eggs;
-            Keep_Black_Chocobos_Eggs = _configuration.Keep_Black_Chocobos_Eggs;
-            Keep_Red_Chocobos_Eggs = _configuration.Keep_Red_Chocobos_Eggs;
-            Keep_Goblins_Eggs = _configuration.Keep_Goblins_Eggs;
-            Keep_Black_Goblins_Eggs = _configuration.Keep_Black_Goblins_Eggs;
-            Keep_Gobbledygooks_Eggs = _configuration.Keep_Gobbledygooks_Eggs;
-            Keep_Bombs_Eggs = _configuration.Keep_Bombs_Eggs;
-            Keep_Grenades_Eggs = _configuration.Keep_Grenades_Eggs;
-            Keep_Exploders_Eggs = _configuration.Keep_Exploders_Eggs;
-            Keep_Red_Panthers_Eggs = _configuration.Keep_Red_Panthers_Eggs;
-            Keep_Coeurls_Eggs = _configuration.Keep_Coeurls_Eggs;
-            Keep_Vampire_Cats_Eggs = _configuration.Keep_Vampire_Cats_Eggs;
-            Keep_Piscodaemons_Eggs = _configuration.Keep_Piscodaemons_Eggs;
-            Keep_Squidrakens_Eggs = _configuration.Keep_Squidrakens_Eggs;
-            Keep_Mindflayers_Eggs = _configuration.Keep_Mindflayers_Eggs;
-            Keep_Skeletons_Eggs = _configuration.Keep_Skeletons_Eggs;
-            Keep_Bonesnatchs_Eggs = _configuration.Keep_Bonesnatchs_Eggs;
-            Keep_Skeletal_Fiends_Eggs = _configuration.Keep_Skeletal_Fiends_Eggs;
-            Keep_Ghouls_Eggs = _configuration.Keep_Ghouls_Eggs;
-            Keep_Ghasts_Eggs = _configuration.Keep_Ghasts_Eggs;
-            Keep_Revenants_Eggs = _configuration.Keep_Revenants_Eggs;
-            Keep_Floating_Eyes_Eggs = _configuration.Keep_Floating_Eyes_Eggs;
-            Keep_Ahrimans_Eggs = _configuration.Keep_Ahrimans_Eggs;
-            Keep_Plague_Horrors_Eggs = _configuration.Keep_Plague_Horrors_Eggs;
-            Keep_Jura_Aeviss_Eggs = _configuration.Keep_Jura_Aeviss_Eggs;
-            Keep_Steelhawks_Eggs = _configuration.Keep_Steelhawks_Eggs;
-            Keep_Cockatrices_Eggs = _configuration.Keep_Cockatrices_Eggs;
-            Keep_Pigs_Eggs = _configuration.Keep_Pigs_Eggs;
-            Keep_Swines_Eggs = _configuration.Keep_Swines_Eggs;
-            Keep_Wild_Boars_Eggs = _configuration.Keep_Wild_Boars_Eggs;
-            Keep_Dryads_Eggs = _configuration.Keep_Dryads_Eggs;
-            Keep_Treants_Eggs = _configuration.Keep_Treants_Eggs;
-            Keep_Elder_Treants_Eggs = _configuration.Keep_Elder_Treants_Eggs;
-            Keep_Wisenkins_Eggs = _configuration.Keep_Wisenkins_Eggs;
-            Keep_Minotaurs_Eggs = _configuration.Keep_Minotaurs_Eggs;
-            Keep_Sekhrets_Eggs = _configuration.Keep_Sekhrets_Eggs;
-            Keep_Malboros_Eggs = _configuration.Keep_Malboros_Eggs;
-            Keep_Ochus_Eggs = _configuration.Keep_Ochus_Eggs;
-            Keep_Greater_Malboros_Eggs = _configuration.Keep_Greater_Malboros_Eggs;
-            Keep_Behemoths_Eggs = _configuration.Keep_Behemoths_Eggs;
-            Keep_Behemoth_Kings_Eggs = _configuration.Keep_Behemoth_Kings_Eggs;
-            Keep_Dark_Behemoths_Eggs = _configuration.Keep_Dark_Behemoths_Eggs;
-            Keep_Dragons_Eggs = _configuration.Keep_Dragons_Eggs;
-            Keep_Blue_Dragons_Eggs = _configuration.Keep_Blue_Dragons_Eggs;
-            Keep_Red_Dragons_Eggs = _configuration.Keep_Red_Dragons_Eggs;
-            Keep_Hydras_Eggs = _configuration.Keep_Hydras_Eggs;
-            Keep_Greater_Hydras_Eggs = _configuration.Keep_Greater_Hydras_Eggs;
-            Keep_Tiamats_Eggs = _configuration.Keep_Tiamats_Eggs;
+            Keep_Chocobos_Eggs = Configuration.Keep_Chocobos_Eggs;
+            Keep_Black_Chocobos_Eggs = Configuration.Keep_Black_Chocobos_Eggs;
+            Keep_Red_Chocobos_Eggs = Configuration.Keep_Red_Chocobos_Eggs;
+            Keep_Goblins_Eggs = Configuration.Keep_Goblins_Eggs;
+            Keep_Black_Goblins_Eggs = Configuration.Keep_Black_Goblins_Eggs;
+            Keep_Gobbledygooks_Eggs = Configuration.Keep_Gobbledygooks_Eggs;
+            Keep_Bombs_Eggs = Configuration.Keep_Bombs_Eggs;
+            Keep_Grenades_Eggs = Configuration.Keep_Grenades_Eggs;
+            Keep_Exploders_Eggs = Configuration.Keep_Exploders_Eggs;
+            Keep_Red_Panthers_Eggs = Configuration.Keep_Red_Panthers_Eggs;
+            Keep_Coeurls_Eggs = Configuration.Keep_Coeurls_Eggs;
+            Keep_Vampire_Cats_Eggs = Configuration.Keep_Vampire_Cats_Eggs;
+            Keep_Piscodaemons_Eggs = Configuration.Keep_Piscodaemons_Eggs;
+            Keep_Squidrakens_Eggs = Configuration.Keep_Squidrakens_Eggs;
+            Keep_Mindflayers_Eggs = Configuration.Keep_Mindflayers_Eggs;
+            Keep_Skeletons_Eggs = Configuration.Keep_Skeletons_Eggs;
+            Keep_Bonesnatchs_Eggs = Configuration.Keep_Bonesnatchs_Eggs;
+            Keep_Skeletal_Fiends_Eggs = Configuration.Keep_Skeletal_Fiends_Eggs;
+            Keep_Ghouls_Eggs = Configuration.Keep_Ghouls_Eggs;
+            Keep_Ghasts_Eggs = Configuration.Keep_Ghasts_Eggs;
+            Keep_Revenants_Eggs = Configuration.Keep_Revenants_Eggs;
+            Keep_Floating_Eyes_Eggs = Configuration.Keep_Floating_Eyes_Eggs;
+            Keep_Ahrimans_Eggs = Configuration.Keep_Ahrimans_Eggs;
+            Keep_Plague_Horrors_Eggs = Configuration.Keep_Plague_Horrors_Eggs;
+            Keep_Jura_Aeviss_Eggs = Configuration.Keep_Jura_Aeviss_Eggs;
+            Keep_Steelhawks_Eggs = Configuration.Keep_Steelhawks_Eggs;
+            Keep_Cockatrices_Eggs = Configuration.Keep_Cockatrices_Eggs;
+            Keep_Pigs_Eggs = Configuration.Keep_Pigs_Eggs;
+            Keep_Swines_Eggs = Configuration.Keep_Swines_Eggs;
+            Keep_Wild_Boars_Eggs = Configuration.Keep_Wild_Boars_Eggs;
+            Keep_Dryads_Eggs = Configuration.Keep_Dryads_Eggs;
+            Keep_Treants_Eggs = Configuration.Keep_Treants_Eggs;
+            Keep_Elder_Treants_Eggs = Configuration.Keep_Elder_Treants_Eggs;
+            Keep_Wisenkins_Eggs = Configuration.Keep_Wisenkins_Eggs;
+            Keep_Minotaurs_Eggs = Configuration.Keep_Minotaurs_Eggs;
+            Keep_Sekhrets_Eggs = Configuration.Keep_Sekhrets_Eggs;
+            Keep_Malboros_Eggs = Configuration.Keep_Malboros_Eggs;
+            Keep_Ochus_Eggs = Configuration.Keep_Ochus_Eggs;
+            Keep_Greater_Malboros_Eggs = Configuration.Keep_Greater_Malboros_Eggs;
+            Keep_Behemoths_Eggs = Configuration.Keep_Behemoths_Eggs;
+            Keep_Behemoth_Kings_Eggs = Configuration.Keep_Behemoth_Kings_Eggs;
+            Keep_Dark_Behemoths_Eggs = Configuration.Keep_Dark_Behemoths_Eggs;
+            Keep_Dragons_Eggs = Configuration.Keep_Dragons_Eggs;
+            Keep_Blue_Dragons_Eggs = Configuration.Keep_Blue_Dragons_Eggs;
+            Keep_Red_Dragons_Eggs = Configuration.Keep_Red_Dragons_Eggs;
+            Keep_Hydras_Eggs = Configuration.Keep_Hydras_Eggs;
+            Keep_Greater_Hydras_Eggs = Configuration.Keep_Greater_Hydras_Eggs;
+            Keep_Tiamats_Eggs = Configuration.Keep_Tiamats_Eggs;
 
             //AutoPoach_Chocobos = _configuration.AutoPoach_Chocobos;
             //AutoPoach_Black_Chocobos = _configuration.AutoPoach_Black_Chocobos;
@@ -604,68 +616,69 @@ namespace FFT_Egg_Control
 
         public void SaveConfig()
         {
-            _configuration.Egg_Culling_Enabled = Egg_Culling_Enabled;
-            _configuration.Egg_AutoPoach_Enabled = Egg_AutoPoach_Enabled;
-            _configuration.Dismiss_Poaching_Enabled = Dismiss_Poaching_Enabled;
-            _configuration.AfterBattle_Poaching_Enabled = AfterBattle_Poaching_Enabled;
-            _configuration.Require_Poach_For_Rewards = Require_Poach_For_Rewards;
-            _configuration.Walking_Poach_Toast_Enabled = Walking_Poach_Toast_Enabled;
-            _configuration.Walking_Poach_Toast_Duration = Walking_Poach_Toast_Duration;
-            _configuration.Logging_Enabled = Logging_Enabled;
+            Configuration.Egg_Culling_Enabled = Egg_Culling_Enabled;
+            Configuration.Egg_AutoPoach_Enabled = Egg_AutoPoach_Enabled;
+            Configuration.Dismiss_Poaching_Enabled = Dismiss_Poaching_Enabled;
+            Configuration.AfterBattle_Poaching_Enabled = AfterBattle_Poaching_Enabled;
+            Configuration.Require_Poach_For_Rewards = Require_Poach_For_Rewards;
+            Configuration.Walking_Poach_Toast_Enabled = Walking_Poach_Toast_Enabled;
+            Configuration.Walking_Poach_Toast_Duration = Walking_Poach_Toast_Duration;
+            Configuration.Logging_Enabled = Logging_Enabled;
+            Configuration.Smart_Monster_Settings = Smart_Monster_Settings;
 
-            _configuration.Rare_Egg_AutoPoach_Rate = Rare_Egg_AutoPoach_Rate;
-            _configuration.Uncommon_Egg_AutoPoach_Rate = Uncommon_Egg_AutoPoach_Rate;
-            _configuration.Common_Egg_AutoPoach_Rate = Common_Egg_AutoPoach_Rate;
-            _configuration.Premium_Poach_Rate = Premium_Poach_Rate;
+            Configuration.Rare_Egg_AutoPoach_Rate = Rare_Egg_AutoPoach_Rate;
+            Configuration.Uncommon_Egg_AutoPoach_Rate = Uncommon_Egg_AutoPoach_Rate;
+            Configuration.Common_Egg_AutoPoach_Rate = Common_Egg_AutoPoach_Rate;
+            Configuration.Premium_Poach_Rate = Premium_Poach_Rate;
 
-            _configuration.Keep_Chocobos_Eggs = Keep_Chocobos_Eggs;
-            _configuration.Keep_Black_Chocobos_Eggs = Keep_Black_Chocobos_Eggs;
-            _configuration.Keep_Red_Chocobos_Eggs = Keep_Red_Chocobos_Eggs;
-            _configuration.Keep_Goblins_Eggs = Keep_Goblins_Eggs;
-            _configuration.Keep_Black_Goblins_Eggs = Keep_Black_Goblins_Eggs;
-            _configuration.Keep_Gobbledygooks_Eggs = Keep_Gobbledygooks_Eggs;
-            _configuration.Keep_Bombs_Eggs = Keep_Bombs_Eggs;
-            _configuration.Keep_Grenades_Eggs = Keep_Grenades_Eggs;
-            _configuration.Keep_Exploders_Eggs = Keep_Exploders_Eggs;
-            _configuration.Keep_Red_Panthers_Eggs = Keep_Red_Panthers_Eggs;
-            _configuration.Keep_Coeurls_Eggs = Keep_Coeurls_Eggs;
-            _configuration.Keep_Vampire_Cats_Eggs = Keep_Vampire_Cats_Eggs;
-            _configuration.Keep_Piscodaemons_Eggs = Keep_Piscodaemons_Eggs;
-            _configuration.Keep_Squidrakens_Eggs = Keep_Squidrakens_Eggs;
-            _configuration.Keep_Mindflayers_Eggs = Keep_Mindflayers_Eggs;
-            _configuration.Keep_Skeletons_Eggs = Keep_Skeletons_Eggs;
-            _configuration.Keep_Bonesnatchs_Eggs = Keep_Bonesnatchs_Eggs;
-            _configuration.Keep_Skeletal_Fiends_Eggs = Keep_Skeletal_Fiends_Eggs;
-            _configuration.Keep_Ghouls_Eggs = Keep_Ghouls_Eggs;
-            _configuration.Keep_Ghasts_Eggs = Keep_Ghasts_Eggs;
-            _configuration.Keep_Revenants_Eggs = Keep_Revenants_Eggs;
-            _configuration.Keep_Floating_Eyes_Eggs = Keep_Floating_Eyes_Eggs;
-            _configuration.Keep_Ahrimans_Eggs = Keep_Ahrimans_Eggs;
-            _configuration.Keep_Plague_Horrors_Eggs = Keep_Plague_Horrors_Eggs;
-            _configuration.Keep_Jura_Aeviss_Eggs = Keep_Jura_Aeviss_Eggs;
-            _configuration.Keep_Steelhawks_Eggs = Keep_Steelhawks_Eggs;
-            _configuration.Keep_Cockatrices_Eggs = Keep_Cockatrices_Eggs;
-            _configuration.Keep_Pigs_Eggs = Keep_Pigs_Eggs;
-            _configuration.Keep_Swines_Eggs = Keep_Swines_Eggs;
-            _configuration.Keep_Wild_Boars_Eggs = Keep_Wild_Boars_Eggs;
-            _configuration.Keep_Dryads_Eggs = Keep_Dryads_Eggs;
-            _configuration.Keep_Treants_Eggs = Keep_Treants_Eggs;
-            _configuration.Keep_Elder_Treants_Eggs = Keep_Elder_Treants_Eggs;
-            _configuration.Keep_Wisenkins_Eggs = Keep_Wisenkins_Eggs;
-            _configuration.Keep_Minotaurs_Eggs = Keep_Minotaurs_Eggs;
-            _configuration.Keep_Sekhrets_Eggs = Keep_Sekhrets_Eggs;
-            _configuration.Keep_Malboros_Eggs = Keep_Malboros_Eggs;
-            _configuration.Keep_Ochus_Eggs = Keep_Ochus_Eggs;
-            _configuration.Keep_Greater_Malboros_Eggs = Keep_Greater_Malboros_Eggs;
-            _configuration.Keep_Behemoths_Eggs = Keep_Behemoths_Eggs;
-            _configuration.Keep_Behemoth_Kings_Eggs = Keep_Behemoth_Kings_Eggs;
-            _configuration.Keep_Dark_Behemoths_Eggs = Keep_Dark_Behemoths_Eggs;
-            _configuration.Keep_Dragons_Eggs = Keep_Dragons_Eggs;
-            _configuration.Keep_Blue_Dragons_Eggs = Keep_Blue_Dragons_Eggs;
-            _configuration.Keep_Red_Dragons_Eggs = Keep_Red_Dragons_Eggs;
-            _configuration.Keep_Hydras_Eggs = Keep_Hydras_Eggs;
-            _configuration.Keep_Greater_Hydras_Eggs = Keep_Greater_Hydras_Eggs;
-            _configuration.Keep_Tiamats_Eggs = Keep_Tiamats_Eggs;
+            Configuration.Keep_Chocobos_Eggs = Keep_Chocobos_Eggs;
+            Configuration.Keep_Black_Chocobos_Eggs = Keep_Black_Chocobos_Eggs;
+            Configuration.Keep_Red_Chocobos_Eggs = Keep_Red_Chocobos_Eggs;
+            Configuration.Keep_Goblins_Eggs = Keep_Goblins_Eggs;
+            Configuration.Keep_Black_Goblins_Eggs = Keep_Black_Goblins_Eggs;
+            Configuration.Keep_Gobbledygooks_Eggs = Keep_Gobbledygooks_Eggs;
+            Configuration.Keep_Bombs_Eggs = Keep_Bombs_Eggs;
+            Configuration.Keep_Grenades_Eggs = Keep_Grenades_Eggs;
+            Configuration.Keep_Exploders_Eggs = Keep_Exploders_Eggs;
+            Configuration.Keep_Red_Panthers_Eggs = Keep_Red_Panthers_Eggs;
+            Configuration.Keep_Coeurls_Eggs = Keep_Coeurls_Eggs;
+            Configuration.Keep_Vampire_Cats_Eggs = Keep_Vampire_Cats_Eggs;
+            Configuration.Keep_Piscodaemons_Eggs = Keep_Piscodaemons_Eggs;
+            Configuration.Keep_Squidrakens_Eggs = Keep_Squidrakens_Eggs;
+            Configuration.Keep_Mindflayers_Eggs = Keep_Mindflayers_Eggs;
+            Configuration.Keep_Skeletons_Eggs = Keep_Skeletons_Eggs;
+            Configuration.Keep_Bonesnatchs_Eggs = Keep_Bonesnatchs_Eggs;
+            Configuration.Keep_Skeletal_Fiends_Eggs = Keep_Skeletal_Fiends_Eggs;
+            Configuration.Keep_Ghouls_Eggs = Keep_Ghouls_Eggs;
+            Configuration.Keep_Ghasts_Eggs = Keep_Ghasts_Eggs;
+            Configuration.Keep_Revenants_Eggs = Keep_Revenants_Eggs;
+            Configuration.Keep_Floating_Eyes_Eggs = Keep_Floating_Eyes_Eggs;
+            Configuration.Keep_Ahrimans_Eggs = Keep_Ahrimans_Eggs;
+            Configuration.Keep_Plague_Horrors_Eggs = Keep_Plague_Horrors_Eggs;
+            Configuration.Keep_Jura_Aeviss_Eggs = Keep_Jura_Aeviss_Eggs;
+            Configuration.Keep_Steelhawks_Eggs = Keep_Steelhawks_Eggs;
+            Configuration.Keep_Cockatrices_Eggs = Keep_Cockatrices_Eggs;
+            Configuration.Keep_Pigs_Eggs = Keep_Pigs_Eggs;
+            Configuration.Keep_Swines_Eggs = Keep_Swines_Eggs;
+            Configuration.Keep_Wild_Boars_Eggs = Keep_Wild_Boars_Eggs;
+            Configuration.Keep_Dryads_Eggs = Keep_Dryads_Eggs;
+            Configuration.Keep_Treants_Eggs = Keep_Treants_Eggs;
+            Configuration.Keep_Elder_Treants_Eggs = Keep_Elder_Treants_Eggs;
+            Configuration.Keep_Wisenkins_Eggs = Keep_Wisenkins_Eggs;
+            Configuration.Keep_Minotaurs_Eggs = Keep_Minotaurs_Eggs;
+            Configuration.Keep_Sekhrets_Eggs = Keep_Sekhrets_Eggs;
+            Configuration.Keep_Malboros_Eggs = Keep_Malboros_Eggs;
+            Configuration.Keep_Ochus_Eggs = Keep_Ochus_Eggs;
+            Configuration.Keep_Greater_Malboros_Eggs = Keep_Greater_Malboros_Eggs;
+            Configuration.Keep_Behemoths_Eggs = Keep_Behemoths_Eggs;
+            Configuration.Keep_Behemoth_Kings_Eggs = Keep_Behemoth_Kings_Eggs;
+            Configuration.Keep_Dark_Behemoths_Eggs = Keep_Dark_Behemoths_Eggs;
+            Configuration.Keep_Dragons_Eggs = Keep_Dragons_Eggs;
+            Configuration.Keep_Blue_Dragons_Eggs = Keep_Blue_Dragons_Eggs;
+            Configuration.Keep_Red_Dragons_Eggs = Keep_Red_Dragons_Eggs;
+            Configuration.Keep_Hydras_Eggs = Keep_Hydras_Eggs;
+            Configuration.Keep_Greater_Hydras_Eggs = Keep_Greater_Hydras_Eggs;
+            Configuration.Keep_Tiamats_Eggs = Keep_Tiamats_Eggs;
 
             //_configuration.AutoPoach_Chocobos = AutoPoach_Chocobos;
             //_configuration.AutoPoach_Black_Chocobos = AutoPoach_Black_Chocobos;
@@ -715,7 +728,7 @@ namespace FFT_Egg_Control
             //_configuration.AutoPoach_Hydras = AutoPoach_Hydras;
             //_configuration.AutoPoach_Greater_Hydras = AutoPoach_Greater_Hydras;
             //_configuration.AutoPoach_Tiamats = AutoPoach_Tiamats;
-            _configuration.Save();
+            Configuration.Save();
         }
     }
 }
